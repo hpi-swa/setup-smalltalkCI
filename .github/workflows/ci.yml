@@ -14,12 +14,12 @@ jobs:
           - smalltalk: 'Squeak32-4.5'
             os: windows-latest
     steps:
-      - uses: actions/checkout@v6.0.3
+      - uses: actions/checkout@v7.0.1
       - uses: ./
         with:
           smalltalk-image: ${{ matrix.smalltalk }}
       - run: smalltalkci --help
-      - uses: actions/checkout@v6.0.3
+      - uses: actions/checkout@v7.0.1
         with:
           repository: 'hpi-swa/smalltalkCI'
           path: 'smalltalkCI-checkout'
