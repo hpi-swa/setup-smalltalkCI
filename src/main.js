@@ -99,6 +99,11 @@ export async function run() {
             ].includes(image.toLowerCase())
           ) {
             await install32BitLibsslForSqueak()
+          } else if (isSqueak && UBUNTU_VERSION >= 22) {
+            /* Without OpenSSL, Squeak cannot download dependencies and hangs. */
+            await install32bitDependencies(
+              UBUNTU_VERSION >= 24 ? 'libssl3t64:i386' : 'libssl3:i386'
+            )
           }
         } else if (isPharo || isMoose || isGToolkit) {
           await install32bitDependencies(PHARO_32BIT_DEPS)
@@ -149,15 +154,8 @@ async function install32BitLibsslForSqueak() {
 function getUbuntuVersion() {
   if (IS_LINUX && fs.existsSync(LSB_FILE)) {
     const contents = fs.readFileSync(LSB_FILE).toString()
-    if (contents.includes('DISTRIB_RELEASE=22')) {
-      return 22
-    } else if (contents.includes('DISTRIB_RELEASE=20')) {
-      return 20
-    } else if (contents.includes('DISTRIB_RELEASE=18')) {
-      return 18
-    } else {
-      return -1
-    }
+    const match = contents.match(/DISTRIB_RELEASE=(\d+)/)
+    return match ? parseInt(match[1], 10) : -1
   } else {
     return -1
   }
